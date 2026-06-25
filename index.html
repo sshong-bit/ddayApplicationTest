@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html class="light" lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+    <title>크로노스 — 구글 M3 기반 프리미엄 D-Day 카운터</title>
+    <!-- Tailwind CSS with forms and container-queries plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Roboto Flex & Noto Sans KR Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap" rel="stylesheet"/>
+    <!-- Material Symbols Outlined Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind Config - M3 Theme Spec -->
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-container": "#eceeef",
+                "inverse-on-surface": "#eff1f2",
+                "on-primary-fixed-variant": "#004493",
+                "surface-bright": "#f8fafb",
+                "on-primary": "#ffffff",
+                "tertiary-fixed-dim": "#bfc7d4",
+                "background": "#f8fafb",
+                "secondary-fixed-dim": "#c3c7cc",
+                "secondary": "#5b5f64",
+                "surface": "#f8fafb",
+                "surface-variant": "#e1e3e4",
+                "surface-tint": "#005bc0",
+                "on-surface-variant": "#414754",
+                "secondary-fixed": "#dfe3e8",
+                "inverse-surface": "#2e3132",
+                "on-tertiary-container": "#ffffff",
+                "inverse-primary": "#adc7ff",
+                "tertiary-fixed": "#dbe3f1",
+                "on-secondary-container": "#5f6368",
+                "on-background": "#191c1d",
+                "surface-dim": "#d8dadb",
+                "error-container": "#ffdad6",
+                "error": "#ba1a1a",
+                "on-error-container": "#93000a",
+                "on-tertiary": "#ffffff",
+                "on-secondary": "#ffffff",
+                "tertiary": "#565e6a",
+                "primary": "#005bbf",
+                "on-primary-fixed": "#001a41",
+                "on-tertiary-fixed": "#141c26",
+                "on-error": "#ffffff",
+                "outline": "#727785",
+                "primary-container": "#1a73e8",
+                "on-surface": "#191c1d",
+                "on-primary-container": "#ffffff",
+                "outline-variant": "#c1c6d6",
+                "tertiary-container": "#6f7783",
+                "on-secondary-fixed-variant": "#43474c",
+                "on-tertiary-fixed-variant": "#3f4752",
+                "surface-container-highest": "#e1e3e4",
+                "primary-fixed-dim": "#adc7ff",
+                "surface-container-high": "#e6e8e9",
+                "surface-container-low": "#f2f4f5",
+                "secondary-container": "#dde0e6",
+                "surface-container-lowest": "#ffffff",
+                "on-secondary-fixed": "#181c20",
+                "primary-fixed": "#d8e2ff"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "container-max": "1200px",
+                "xs": "4px",
+                "xl": "32px",
+                "sm": "8px",
+                "base": "8px",
+                "gutter": "24px",
+                "md": "16px",
+                "lg": "24px"
+            },
+            "fontFamily": {
+                "sans": ["Roboto Flex", "Noto Sans KR", "sans-serif"],
+                "label-sm": ["Roboto Flex"],
+                "display-lg-mobile": ["Roboto Flex"],
+                "title-lg": ["Roboto Flex"],
+                "label-lg": ["Roboto Flex"],
+                "body-lg": ["Roboto Flex"],
+                "display-lg": ["Roboto Flex"],
+                "body-md": ["Roboto Flex"],
+                "headline-lg": ["Roboto Flex"],
+                "headline-md": ["Roboto Flex"]
+            },
+            "fontSize": {
+                "label-sm": ["11px", {"lineHeight": "16px", "letterSpacing": "0.5px", "fontWeight": "500"}],
+                "display-lg-mobile": ["45px", {"lineHeight": "52px", "letterSpacing": "0px", "fontWeight": "700"}],
+                "title-lg": ["22px", {"lineHeight": "28px", "fontWeight": "500"}],
+                "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.1px", "fontWeight": "500"}],
+                "body-lg": ["16px", {"lineHeight": "24px", "letterSpacing": "0.5px", "fontWeight": "400"}],
+                "display-lg": ["57px", {"lineHeight": "64px", "letterSpacing": "-0.25px", "fontWeight": "700"}],
+                "body-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.25px", "fontWeight": "400"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Roboto Flex', 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* Custom Google Forms Style Input */
+        .g-input-container {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        
+        .g-input {
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid #727785;
+            background-color: #f1f3f4;
+            padding: 24px 16px 8px 16px;
+            font-size: 16px;
+            transition: border-bottom 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 4px 4px 0 0;
+            color: #191c1d;
+        }
+
+        .dark .g-input {
+            background-color: #2e3132;
+            border-bottom: 1px solid #c1c6d6;
+            color: #eff1f2;
+        }
+
+        .g-input:focus {
+            outline: none;
+            border-bottom: 2px solid #1a73e8;
+            box-shadow: none;
+        }
+
+        .dark .g-input:focus {
+            border-bottom: 2px solid #adc7ff;
+        }
+
+        .g-label {
+            position: absolute;
+            left: 16px;
+            top: 18px;
+            color: #5f6368;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .dark .g-label {
+            color: #bfc7d4;
+        }
+
+        .g-input:focus + .g-label,
+        .g-input:not(:placeholder-shown) + .g-label {
+            top: 4px;
+            font-size: 12px;
+            color: #1a73e8;
+        }
+
+        .dark .g-input:focus + .g-label,
+        .dark .g-input:not(:placeholder-shown) + .g-label {
+            color: #adc7ff;
+        }
+
+        /* Material Switch */
+        .m3-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 32px;
+        }
+
+        .m3-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .m3-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e1e3e4;
+            transition: .3s;
+            border-radius: 32px;
+            border: 2px solid #727785;
+        }
+
+        .dark .m3-slider {
+            background-color: #2e3132;
+            border-color: #c1c6d6;
+        }
+
+        .m3-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 6px;
+            bottom: 6px;
+            background-color: #727785;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        .dark .m3-slider:before {
+            background-color: #c1c6d6;
+        }
+
+        input:checked + .m3-slider {
+            background-color: #1a73e8;
+            border-color: #1a73e8;
+        }
+
+        .dark input:checked + .m3-slider {
+            background-color: #adc7ff;
+            border-color: #adc7ff;
+        }
+
+        input:checked + .m3-slider:before {
+            transform: translateX(20px);
+            background-color: #ffffff;
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 2px;
+        }
+
+        .dark input:checked + .m3-slider:before {
+            background-color: #1a1c1e;
+        }
+
+        .touch-target {
+            min-height: 48px;
+            min-width: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Slide Transition for Modal Overlay */
+        .modal-overlay {
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-container {
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-removing {
+            animation: cardRemove 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+        }
+        @keyframes cardRemove {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0.85);
+                opacity: 0;
+                height: 0;
+                padding: 0;
+                margin: 0;
+                border-width: 0;
+                gap: 0;
+            }
+        }
+
+        /* Toast Notifications M3 Spec styling */
+        #toast-container {
+            position: fixed;
+            bottom: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            z-index: 1100;
+            width: 100%;
+            max-width: 380px;
+            padding: 0 16px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background-color: #2e3132;
+            color: #eff1f2;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            pointer-events: auto;
+            animation: toastEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            width: 100%;
+        }
+
+        .dark .toast {
+            background-color: #eceeef;
+            color: #191c1d;
+        }
+
+        .toast-success {
+            border-left: 4px solid #1a73e8;
+        }
+        
+        .dark .toast-success {
+            border-left: 4px solid #adc7ff;
+        }
+
+        .toast-error {
+            border-left: 4px solid #ba1a1a;
+        }
+
+        .toast-exit {
+            animation: toastLeave 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes toastEnter {
+            0% {
+                transform: translateY(20px) scale(0.9);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes toastLeave {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10px) scale(0.9);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background dark:bg-[#121314] dark:text-[#eff1f2]">
+
+    <div class="max-w-md mx-auto min-h-screen flex flex-col relative bg-surface dark:bg-[#191c1d]">
+        
+        <!-- TOP APP BAR -->
+        <header class="flex justify-between items-center w-full px-lg h-16 bg-surface-container-lowest dark:bg-[#1f2122] shadow-sm sticky top-0 z-10 border-b border-surface-variant/30">
+            <div class="flex items-center gap-sm">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=128&auto=format&fit=crop" alt="프로필 아바타" class="w-10 h-10 rounded-full border border-outline-variant object-cover">
+                <span class="font-headline-md font-bold text-primary dark:text-[#adc7ff] tracking-tight text-xl">크로노스</span>
+            </div>
+            
+            <div class="flex items-center">
+                <button id="theme-toggle" class="touch-target text-on-surface-variant hover:bg-surface-variant/50 rounded-full transition-colors dark:text-[#c1c6d6]" aria-label="테마 전환">
+                    <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTAINER -->
+        <main class="flex-1 px-lg py-md flex flex-col gap-md pb-24">
+            
+            <!-- TITLE BANNER -->
+            <div class="py-xs">
+                <h2 id="section-main-title" class="text-2xl font-bold tracking-tight text-on-background dark:text-[#ffffff]">진행 중인 이벤트</h2>
+                <p id="section-sub-title" class="font-body-md text-body-md text-on-surface-variant dark:text-[#c1c6d6] mt-1">중요한 순간까지 남은 시간을 확인하세요.</p>
+            </div>
+
+            <!-- SEARCH BAR -->
+            <div class="relative w-full">
+                <input type="text" id="search-input" class="w-full bg-surface-container-low dark:bg-[#2e3132] border border-outline-variant/30 dark:border-none rounded-xl py-3 pl-11 pr-4 text-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary dark:text-[#eff1f2] dark:focus:ring-[#adc7ff] transition-all" placeholder="이벤트 제목으로 검색...">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline/80">search</span>
+            </div>
+
+            <!-- CARDS GRID / LIST -->
+            <div class="flex flex-col gap-base mt-2" id="cards-grid">
+                <!-- Dynamic D-Day Cards Inject Here -->
+            </div>
+
+        </main>
+
+        <!-- FLOATING ACTION BUTTON (FAB) -->
+        <button class="fab-add-btn fixed bottom-24 right-4 md:absolute md:bottom-28 md:right-6 bg-primary-container text-on-primary-container hover:shadow-lg hover:scale-105 active:scale-95 text-white dark:bg-[#adc7ff] dark:text-[#002f65] w-14 h-14 rounded-2xl flex items-center justify-center shadow-md transition-all z-40" id="fab-add" aria-label="일정 등록">
+            <span class="material-symbols-outlined !text-[30px] font-bold">add</span>
+        </button>
+
+        <!-- BOTTOM NAVIGATION BAR (M3 SPEC) -->
+        <nav class="bottom-nav fixed bottom-0 left-50 transform translate-x-0 w-full max-w-md bg-surface-container-lowest dark:bg-[#1f2122] border-t border-surface-variant/30 flex justify-around items-center py-2 z-40">
+            <button class="nav-item active flex-1 flex flex-col items-center justify-center gap-1 py-1 text-primary dark:text-[#adc7ff]" id="tab-ongoing">
+                <div class="relative px-5 py-1 rounded-full transition-all duration-300 bg-secondary-container text-on-secondary-container dark:bg-[#3f4752] dark:text-[#ffffff]">
+                    <span class="material-symbols-outlined">calendar_today</span>
+                </div>
+                <span class="text-xs font-bold">진행 중</span>
+            </button>
+            <button class="nav-item flex-1 flex flex-col items-center justify-center gap-1 py-1 text-secondary dark:text-[#c1c6d6]" id="tab-past">
+                <div class="relative px-5 py-1 rounded-full transition-all duration-300 hover:bg-surface-variant/30">
+                    <span class="material-symbols-outlined">history</span>
+                </div>
+                <span class="text-xs font-medium">지난 이벤트</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- MODAL OVERLAY FOR CREATION -->
+    <div class="modal-overlay fixed inset-0 bg-black/40 backdrop-blur-[4px] flex items-end justify-center z-50 opacity-0 pointer-events-none" id="modal-overlay">
+        <div class="modal-container w-full max-w-md bg-surface dark:bg-[#191c1d] rounded-t-3xl p-6 shadow-2xl transform translate-y-full max-h-[90vh] overflow-y-auto">
+            
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary dark:text-[#adc7ff]">add_circle</span>
+                    <h3 class="text-lg font-bold text-on-surface dark:text-[#ffffff]">새로운 일정 추가</h3>
+                </div>
+                <button class="modal-close-btn touch-target text-on-surface-variant hover:bg-surface-variant/50 rounded-full transition-all dark:text-[#c1c6d6]" id="modal-close" aria-label="닫기">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="creator-form" class="modal-form flex flex-col" onsubmit="event.preventDefault();">
+                
+                <!-- Input: 일정 이름 -->
+                <div class="g-input-container">
+                    <input class="g-input" id="dday-title" placeholder=" " required="" type="text" maxlength="35"/>
+                    <label class="g-label font-label-lg text-label-lg" for="dday-title">일정 이름</label>
+                </div>
+
+                <!-- Input: 날짜 및 시간 -->
+                <div class="g-input-container">
+                    <input class="g-input" id="dday-date" placeholder=" " required="" type="datetime-local"/>
+                    <label class="g-label font-label-lg text-label-lg" for="dday-date">날짜 및 시간 선택</label>
+                </div>
+
+                <!-- Toggle: 당일 포함 (D-Day부터 1일로 계산) -->
+                <div class="flex items-center justify-between py-md px-base bg-surface-container-low dark:bg-[#2e3132] rounded-xl mb-4 border border-outline-variant/10">
+                    <div class="flex flex-col">
+                        <span class="font-body-lg text-body-lg font-bold text-on-surface dark:text-[#ffffff]">당일 포함</span>
+                        <span class="font-label-sm text-label-sm text-on-surface-variant dark:text-[#c1c6d6]">D-Day부터 1일로 계산합니다.</span>
+                    </div>
+                    <label class="m3-switch">
+                        <input type="checkbox" id="dday-inclusive"/>
+                        <span class="m3-slider"></span>
+                    </label>
+                </div>
+
+                <!-- Category Selector -->
+                <div class="flex flex-col gap-2 mb-6">
+                    <span class="font-label-sm text-xs font-bold text-on-surface-variant dark:text-[#c1c6d6] uppercase tracking-wider">카테고리</span>
+                    <div class="grid grid-cols-5 gap-2" id="category-picker">
+                        <button type="button" class="category-chip py-2 px-1 text-xs font-bold rounded-xl border border-outline-variant/40 bg-surface-container-low text-on-surface-variant dark:bg-[#2e3132] dark:text-[#eff1f2] dark:border-none active:scale-95 transition-all text-center" data-cat="personal">개인</button>
+                        <button type="button" class="category-chip py-2 px-1 text-xs font-bold rounded-xl border border-outline-variant/40 bg-surface-container-low text-on-surface-variant dark:bg-[#2e3132] dark:text-[#eff1f2] dark:border-none active:scale-95 transition-all text-center" data-cat="study">학업</button>
+                        <button type="button" class="category-chip py-2 px-1 text-xs font-bold rounded-xl border border-outline-variant/40 bg-surface-container-low text-on-surface-variant dark:bg-[#2e3132] dark:text-[#eff1f2] dark:border-none active:scale-95 transition-all text-center" data-cat="work">업무</button>
+                        <button type="button" class="category-chip py-2 px-1 text-xs font-bold rounded-xl border border-outline-variant/40 bg-surface-container-low text-on-surface-variant dark:bg-[#2e3132] dark:text-[#eff1f2] dark:border-none active:scale-95 transition-all text-center" data-cat="travel">여행</button>
+                        <button type="button" class="category-chip py-2 px-1 text-xs font-bold rounded-xl border border-outline-variant/40 bg-surface-container-low text-on-surface-variant dark:bg-[#2e3132] dark:text-[#eff1f2] dark:border-none active:scale-95 transition-all text-center" data-cat="other">기타</button>
+                    </div>
+                </div>
+
+                <!-- Google Visual Accent Illustration Card (이식완료) -->
+                <div class="relative w-full aspect-video rounded-xl overflow-hidden mb-6 shadow-sm border border-outline-variant/30">
+                    <div class="absolute inset-0 bg-gradient-to-br from-primary/10 to-tertiary/10 flex items-center justify-center">
+                        <div class="w-full h-full bg-cover bg-center opacity-80" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCRZUaFBVZPUDSUQvA-8FzKC0sCh6op3_ZVzNLBNweIxty8q25gn3eeXI26AYknx7EXMbsucAAG8eEL0s4heihlwvlkG-3ySH0_PVO0_91syK9nAG-eEugdYYan3YHTlsNlX8AkZk4W_1BZtUtAzdQwzv7b7P9gC2k5BFxcJAuhWGE_D2sWKze6dha-YrXxbyVHavIXqGQdBQ-ayfpWAeBcA18722TezySXYdoE4pc4o2ReuuMNI4INttQ4sNGLoEJa8gG_1OQ24Nk')"></div>
+                    </div>
+                    <div class="absolute bottom-4 left-4 right-4 bg-surface/90 dark:bg-slate-900/90 backdrop-blur-md p-md rounded-lg">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary dark:text-[#adc7ff] !text-base">info</span>
+                            <p class="font-label-sm text-xs text-on-surface dark:text-[#eff1f2]">일정은 '진행 중' 탭에서 확인할 수 있습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <button class="w-full h-14 bg-primary-container text-on-primary-container dark:bg-[#adc7ff] dark:text-[#002f65] rounded-full font-label-lg text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform shadow-md hover:shadow-lg" id="btn-submit" type="button">
+                    <span class="material-symbols-outlined !text-lg">save</span>
+                    저장하기
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="z-[1100]"></div>
+
+    <!-- FOOTER -->
+    <footer class="w-full max-w-md mx-auto py-8 text-center text-xs text-outline dark:text-secondary mt-auto">
+        <p>© 2026 크로노스. Google Material Design 3 Spec.</p>
+    </footer>
+
+    <!-- LOGIC -->
+    <script>
+        /* ----------------------------------
+         * Constants & State
+         * ---------------------------------- */
+        const STORAGE_KEY = 'chronos_ddays_m3';
+        const THEME_KEY = 'chronos_theme_m3';
+        let ddayList = [];
+        let selectedCategory = 'personal';
+        let currentTab = 'ongoing'; // ongoing, past
+
+        /* M3 Category Styling Map */
+        const categoryMeta = {
+            personal: { 
+                label: '개인', 
+                icon: 'favorite', 
+                tagClass: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300' 
+            },
+            study: { 
+                label: '학업', 
+                icon: 'school', 
+                tagClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' 
+            },
+            work: { 
+                label: '업무', 
+                icon: 'work', 
+                tagClass: 'bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300' 
+            },
+            travel: { 
+                label: '여행', 
+                icon: 'flight_takeoff', 
+                tagClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' 
+            },
+            other: { 
+                label: '기타', 
+                icon: 'event_note', 
+                tagClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300' 
+            }
+        };
+
+        /* DOM Cache */
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const titleInput = document.getElementById('dday-title');
+        const dateInput = document.getElementById('dday-date');
+        const inclusiveInput = document.getElementById('dday-inclusive');
+        const categoryPicker = document.getElementById('category-picker');
+        const btnSubmit = document.getElementById('btn-submit');
+        const searchInput = document.getElementById('search-input');
+        const cardsGrid = document.getElementById('cards-grid');
+        const toastContainer = document.getElementById('toast-container');
+        
+        /* Modal Cache */
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContainer = modalOverlay.querySelector('.modal-container');
+        const fabAdd = document.getElementById('fab-add');
+        const modalClose = document.getElementById('modal-close');
+
+        /* Tab Navigation Cache */
+        const tabOngoing = document.getElementById('tab-ongoing');
+        const tabPast = document.getElementById('tab-past');
+        const mainTitleText = document.getElementById('section-main-title');
+        const subTitleText = document.getElementById('section-sub-title');
+
+        /* ----------------------------------
+         * Theme Handler (Dark / Light)
+         * ---------------------------------- */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            const userPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && userPrefersDark)) {
+                document.documentElement.classList.add('dark');
+                themeIcon.textContent = 'light_mode';
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.textContent = 'dark_mode';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            showToast(isDark ? '어두운 테마로 변경되었습니다.' : '밝은 테마로 변경되었습니다.', 'success');
+        });
+
+        /* ----------------------------------
+         * Modal Logic (M3 Sheet Mode)
+         * ---------------------------------- */
+        function openModal() {
+            modalOverlay.classList.remove('pointer-events-none');
+            modalOverlay.classList.add('opacity-100');
+            modalContainer.classList.remove('translate-y-full');
+            
+            setDefaultDateTime();
+            setTimeout(() => titleInput.focus(), 150);
+        }
+
+        function closeModal() {
+            modalOverlay.classList.add('pointer-events-none');
+            modalOverlay.classList.remove('opacity-100');
+            modalContainer.classList.add('translate-y-full');
+            
+            titleInput.value = '';
+            inclusiveInput.checked = false;
+            
+            // Reset Category active chip
+            document.querySelectorAll('.category-chip').forEach(c => {
+                c.classList.remove('bg-primary', 'text-white', 'dark:bg-[#adc7ff]', 'dark:text-[#002f65]');
+                c.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'dark:bg-[#2e3132]', 'dark:text-[#eff1f2]');
+            });
+            const firstChip = document.querySelector('[data-cat="personal"]');
+            firstChip.classList.add('bg-primary', 'text-white', 'dark:bg-[#adc7ff]', 'dark:text-[#002f65]');
+            firstChip.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'dark:bg-[#2e3132]', 'dark:text-[#eff1f2]');
+            selectedCategory = 'personal';
+        }
+
+        fabAdd.addEventListener('click', openModal);
+        modalClose.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        /* Category Picker Selector */
+        categoryPicker.addEventListener('click', (e) => {
+            const chip = e.target.closest('.category-chip');
+            if (!chip) return;
+            
+            document.querySelectorAll('.category-chip').forEach(c => {
+                c.classList.remove('bg-primary', 'text-white', 'dark:bg-[#adc7ff]', 'dark:text-[#002f65]');
+                c.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'dark:bg-[#2e3132]', 'dark:text-[#eff1f2]');
+            });
+            
+            chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'dark:bg-[#2e3132]', 'dark:text-[#eff1f2]');
+            chip.classList.add('bg-primary', 'text-white', 'dark:bg-[#adc7ff]', 'dark:text-[#002f65]');
+            selectedCategory = chip.dataset.cat;
+        });
+
+        /* Setup Predefined active state chip */
+        document.querySelector('[data-cat="personal"]').classList.add('bg-primary', 'text-white', 'dark:bg-[#adc7ff]', 'dark:text-[#002f65]');
+
+        /* ----------------------------------
+         * Tabs Filter logic (Ongoing / Past)
+         * ---------------------------------- */
+        function switchTab(tab) {
+            if (currentTab === tab) return;
+            currentTab = tab;
+
+            const onActiveDiv = tabOngoing.querySelector('div');
+            const pastActiveDiv = tabPast.querySelector('div');
+
+            if (tab === 'ongoing') {
+                tabOngoing.className = "nav-item active flex-1 flex flex-col items-center justify-center gap-1 py-1 text-primary dark:text-[#adc7ff]";
+                tabOngoing.querySelector('span.text-xs').className = "text-xs font-bold";
+                onActiveDiv.className = "relative px-5 py-1 rounded-full transition-all duration-300 bg-secondary-container text-on-secondary-container dark:bg-[#3f4752] dark:text-[#ffffff]";
+
+                tabPast.className = "nav-item flex-1 flex flex-col items-center justify-center gap-1 py-1 text-secondary dark:text-[#c1c6d6]";
+                tabPast.querySelector('span.text-xs').className = "text-xs font-medium";
+                pastActiveDiv.className = "relative px-5 py-1 rounded-full transition-all duration-300 hover:bg-surface-variant/30";
+
+                mainTitleText.textContent = '진행 중인 이벤트';
+                subTitleText.textContent = '중요한 순간까지 남은 시간을 확인하세요.';
+            } else {
+                tabPast.className = "nav-item active flex-1 flex flex-col items-center justify-center gap-1 py-1 text-primary dark:text-[#adc7ff]";
+                tabPast.querySelector('span.text-xs').className = "text-xs font-bold";
+                pastActiveDiv.className = "relative px-5 py-1 rounded-full transition-all duration-300 bg-secondary-container text-on-secondary-container dark:bg-[#3f4752] dark:text-[#ffffff]";
+
+                tabOngoing.className = "nav-item flex-1 flex flex-col items-center justify-center gap-1 py-1 text-secondary dark:text-[#c1c6d6]";
+                tabOngoing.querySelector('span.text-xs').className = "text-xs font-medium";
+                onActiveDiv.className = "relative px-5 py-1 rounded-full transition-all duration-300 hover:bg-surface-variant/30";
+
+                mainTitleText.textContent = '지난 이벤트';
+                subTitleText.textContent = '지나간 소중한 시간들을 되돌아보세요.';
+            }
+
+            renderCards();
+        }
+
+        tabOngoing.addEventListener('click', () => switchTab('ongoing'));
+        tabPast.addEventListener('click', () => switchTab('past'));
+
+        /* ----------------------------------
+         * Time Calculation Utility (With isInclusive Support)
+         * ---------------------------------- */
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const iconName = type === 'success' ? 'check_circle' : 'error';
+            toast.innerHTML = `
+                <span class="material-symbols-outlined !text-lg">${iconName}</span>
+                <span>${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('toast-exit');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3000);
+        }
+
+        function setDefaultDateTime() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setMinutes(tomorrow.getMinutes() - tomorrow.getTimezoneOffset());
+            
+            const isoString = tomorrow.toISOString().slice(0, 16);
+            dateInput.value = isoString;
+            dateInput.min = new Date().toISOString().slice(0, 16);
+        }
+
+        /* core dday calculations with isInclusive */
+        function getDDayMath(targetDateStr, createdAtStr, isInclusive = false) {
+            const now = new Date();
+            const target = new Date(targetDateStr);
+            const created = new Date(createdAtStr || target);
+            const diffMs = target - now;
+            const isFuture = diffMs > 0;
+            
+            const absDiff = Math.abs(diffMs);
+            
+            // 당일포함 활성(true) 시 계산법 보정: 하루 가중치 (+1) 부여
+            let days = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+            if (isInclusive) {
+                days += 1;
+            }
+
+            const hours = Math.floor((absDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((absDiff % (1000 * 60)) / 1000);
+
+            // Progress Bar estimation
+            let progressPercent = 100;
+            if (isFuture) {
+                const totalDuration = target - created;
+                if (totalDuration > 0) {
+                    const elapsed = now - created;
+                    progressPercent = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+                } else {
+                    progressPercent = 0;
+                }
+            }
+
+            return {
+                isFuture,
+                days,
+                hours,
+                minutes,
+                seconds,
+                progressPercent: Math.round(progressPercent),
+                diffMs
+            };
+        }
+
+        /* ----------------------------------
+         * Load and Save Data (Storage)
+         * ---------------------------------- */
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    ddayList = JSON.parse(stored);
+                } catch (e) {
+                    ddayList = [];
+                }
+            } else {
+                // Prepopulate with mockup items resembling the user's mockup and M3 visual styles!
+                const sampleDate1 = new Date();
+                sampleDate1.setDate(sampleDate1.getDate() + 42); 
+                const sampleDate2 = new Date();
+                sampleDate2.setDate(sampleDate2.getDate() + 12); 
+                const sampleDate3 = new Date();
+                sampleDate3.setDate(sampleDate3.getDate() + 128); 
+                const sampleDate4 = new Date();
+                sampleDate4.setDate(sampleDate4.getDate() + 156); 
+
+                const defaultDDays = [
+                    {
+                        id: (Date.now() - 10000).toString(),
+                        title: '민수 & 지혜 결혼식',
+                        targetDate: sampleDate1.toISOString().slice(0, 16),
+                        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString(),
+                        category: 'personal',
+                        isInclusive: false
+                    },
+                    {
+                        id: (Date.now() - 20000).toString(),
+                        title: '정보처리기사 실기',
+                        targetDate: sampleDate2.toISOString().slice(0, 16),
+                        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
+                        category: 'study',
+                        isInclusive: false
+                    },
+                    {
+                        id: (Date.now() - 30000).toString(),
+                        title: '글로벌 런칭 프로젝트',
+                        targetDate: sampleDate3.toISOString().slice(0, 16),
+                        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30).toISOString(),
+                        category: 'work',
+                        isInclusive: false
+                    },
+                    {
+                        id: (Date.now() - 40000).toString(),
+                        title: '삿포로 겨울 여행',
+                        targetDate: sampleDate4.toISOString().slice(0, 16),
+                        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
+                        category: 'travel',
+                        isInclusive: false
+                    }
+                ];
+                ddayList = defaultDDays;
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(ddayList));
+        }
+
+        /* ----------------------------------
+         * Dynamic Rendering Engine (M3 Spec)
+         * ---------------------------------- */
+        function renderCards() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+
+            // 1. Filter by Search & Selected Tab
+            let filteredList = ddayList.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(searchTerm);
+                const math = getDDayMath(item.targetDate, item.createdAt, item.isInclusive);
+                
+                if (currentTab === 'ongoing') {
+                    return matchesSearch && math.isFuture;
+                } else {
+                    return matchesSearch && !math.isFuture;
+                }
+            });
+
+            // 2. Sort order: Close target first
+            filteredList.sort((a, b) => {
+                const mathA = getDDayMath(a.targetDate, a.createdAt, a.isInclusive);
+                const mathB = getDDayMath(b.targetDate, b.createdAt, b.isInclusive);
+                return mathA.diffMs - mathB.diffMs;
+            });
+
+            cardsGrid.innerHTML = '';
+
+            // Handle empty state gracefully
+            if (filteredList.length === 0) {
+                const statusLabel = currentTab === 'ongoing' ? '진행 중인' : '지난';
+                cardsGrid.innerHTML = `
+                    <div class="empty-state w-full py-12 px-6 flex flex-col items-center justify-center text-center bg-surface-container-lowest dark:bg-[#1f2122] border border-dashed border-outline-variant/30 rounded-2xl gap-3">
+                        <span class="material-symbols-outlined !text-4xl text-outline/60 bg-surface-container-low dark:bg-[#2e3132] p-3 rounded-full">calendar_today</span>
+                        <h3 class="font-bold text-on-surface dark:text-[#ffffff] text-base">등록된 일정이 없습니다</h3>
+                        <p class="text-xs text-outline leading-relaxed max-w-[250px]">우측 하단의 플러스(+) 버튼을 눌러 소중한 ${statusLabel} 일정을 채워보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Draw Cards
+            filteredList.forEach(item => {
+                const math = getDDayMath(item.targetDate, item.createdAt, item.isInclusive);
+                const meta = categoryMeta[item.category] || categoryMeta.other;
+                const card = document.createElement('article');
+                
+                card.className = 'dday-card bg-surface-container-lowest dark:bg-[#1f2122] border border-outline-variant/20 rounded-3xl p-5 flex flex-col gap-4 relative shadow-sm hover:shadow-md active:scale-[0.99] transition-all duration-300';
+                card.dataset.id = item.id;
+
+                // Format Korean date string
+                const targetObj = new Date(item.targetDate);
+                const koreanDateString = `${targetObj.getFullYear()}년 ${targetObj.getMonth() + 1}월 ${targetObj.getDate()}일`;
+
+                // Badge string
+                let badgeText = '';
+                if (math.isFuture) {
+                    badgeText = math.days === 0 ? 'D-Day' : `D-${math.days}`;
+                } else {
+                    badgeText = `D+${math.days}`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex flex-col gap-1.5 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="category-tag text-[11px] font-extrabold px-3 py-1 rounded-full ${meta.tagClass}">${meta.label}</span>
+                                ${item.isInclusive ? '<span class="bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded">당일포함</span>' : ''}
+                            </div>
+                            <h3 class="text-base font-bold text-on-surface dark:text-[#ffffff] leading-tight break-all mt-1 pr-12">${escapeHTML(item.title)}</h3>
+                        </div>
+                        <span class="dday-indicator text-3xl font-black text-primary dark:text-[#adc7ff] tracking-tight leading-none">${badgeText}</span>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center gap-1.5 text-xs text-on-secondary-fixed-variant dark:text-[#c1c6d6] font-medium">
+                            <span class="material-symbols-outlined !text-sm text-outline">${meta.icon}</span>
+                            <span>목표일: ${koreanDateString}</span>
+                        </div>
+
+                        <!-- 1초 정밀 클록 패널 -->
+                        <div class="flex gap-1.5 flex-wrap">
+                            <div class="text-[11px] font-bold bg-surface-container-low dark:bg-[#2e3132] text-on-surface-variant dark:text-[#eff1f2] py-1 px-2.5 rounded-lg flex items-center gap-0.5">
+                                <span class="num time-val-days text-primary dark:text-[#adc7ff]">${String(math.days).padStart(2, '0')}</span>일
+                            </div>
+                            <div class="text-[11px] font-bold bg-surface-container-low dark:bg-[#2e3132] text-on-surface-variant dark:text-[#eff1f2] py-1 px-2.5 rounded-lg flex items-center gap-0.5">
+                                <span class="num time-val-hours text-primary dark:text-[#adc7ff]">${String(math.hours).padStart(2, '0')}</span>시간
+                            </div>
+                            <div class="text-[11px] font-bold bg-surface-container-low dark:bg-[#2e3132] text-on-surface-variant dark:text-[#eff1f2] py-1 px-2.5 rounded-lg flex items-center gap-0.5">
+                                <span class="num time-val-minutes text-primary dark:text-[#adc7ff]">${String(math.minutes).padStart(2, '0')}</span>분
+                            </div>
+                            <div class="text-[11px] font-bold bg-surface-container-low dark:bg-[#2e3132] text-on-surface-variant dark:text-[#eff1f2] py-1 px-2.5 rounded-lg flex items-center gap-0.5">
+                                <span class="num time-val-seconds text-primary dark:text-[#adc7ff]">${String(math.seconds).padStart(2, '0')}</span>초
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-surface-container-high dark:bg-[#2e3132] h-1.5 rounded-full overflow-hidden">
+                        <div class="progress-fill h-full bg-primary-container dark:bg-[#adc7ff] rounded-full" style="width: ${math.progressPercent}%"></div>
+                    </div>
+
+                    <!-- Delete button floating in hover action -->
+                    <button class="card-action-trigger absolute top-4 right-4 bg-red-50/10 hover:bg-red-500/15 text-red-500 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 opacity-20 hover:opacity-100" aria-label="이벤트 삭제" onclick="deleteDDay('${item.id}')">
+                        <span class="material-symbols-outlined !text-base">delete</span>
+                    </button>
+                `;
+
+                cardsGrid.appendChild(card);
+            });
+        }
+
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /* ----------------------------------
+         * Ultra-Efficient Local DOM Ticker
+         * ---------------------------------- */
+        function startGlobalTicker() {
+            setInterval(() => {
+                const cards = cardsGrid.querySelectorAll('.dday-card');
+                
+                cards.forEach(cardDom => {
+                    const id = cardDom.dataset.id;
+                    const item = ddayList.find(d => d.id === id);
+                    if (!item) return;
+
+                    const math = getDDayMath(item.targetDate, item.createdAt, item.isInclusive);
+                    
+                    // 1. Update large D-Day Badge Text
+                    const indicator = cardDom.querySelector('.dday-indicator');
+                    if (indicator) {
+                        let expectedText = '';
+                        if (math.isFuture) {
+                            expectedText = math.days === 0 ? 'D-Day' : `D-${math.days}`;
+                        } else {
+                            expectedText = `D+${math.days}`;
+                        }
+                        if (indicator.textContent.trim() !== expectedText) {
+                            indicator.textContent = expectedText;
+                        }
+                    }
+
+                    // 2. Update Tiny Numerical clocks
+                    const dVal = cardDom.querySelector('.time-val-days');
+                    const hVal = cardDom.querySelector('.time-val-hours');
+                    const mVal = cardDom.querySelector('.time-val-minutes');
+                    const sVal = cardDom.querySelector('.time-val-seconds');
+
+                    if (dVal) dVal.textContent = String(math.days).padStart(2, '0');
+                    if (hVal) hVal.textContent = String(math.hours).padStart(2, '0');
+                    if (mVal) mVal.textContent = String(math.minutes).padStart(2, '0');
+                    if (sVal) sVal.textContent = String(math.seconds).padStart(2, '0');
+
+                    // 3. Update Progression bar fill width
+                    const fillBar = cardDom.querySelector('.progress-fill');
+                    if (fillBar) {
+                        fillBar.style.width = `${math.progressPercent}%`;
+                    }
+                });
+            }, 1000);
+        }
+
+        /* ----------------------------------
+         * CRUD Operations (State Management)
+         * ---------------------------------- */
+        function handleFormSubmit() {
+            const titleVal = titleInput.value.trim();
+            const dateVal = dateInput.value;
+            const inclusiveVal = inclusiveInput.checked;
+
+            if (!titleVal) {
+                showToast('일정 이름을 정확히 입력해 주세요.', 'error');
+                titleInput.focus();
+                return;
+            }
+
+            if (!dateVal) {
+                showToast('목표 날짜와 시간을 정확히 선택해 주세요.', 'error');
+                dateInput.focus();
+                return;
+            }
+
+            const newEvent = {
+                id: Date.now().toString(),
+                title: titleVal,
+                targetDate: dateVal,
+                createdAt: new Date().toISOString(),
+                category: selectedCategory,
+                isInclusive: inclusiveVal
+            };
+
+            ddayList.unshift(newEvent);
+            saveData();
+            
+            closeModal();
+            renderCards();
+            showToast(`"${titleVal}" 일정이 성공적으로 등록되었습니다.`, 'success');
+        }
+
+        btnSubmit.addEventListener('click', handleFormSubmit);
+        searchInput.addEventListener('input', renderCards);
+
+        // Enter key listeners
+        titleInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleFormSubmit();
+        });
+        dateInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleFormSubmit();
+        });
+
+        // Delete trigger
+        window.deleteDDay = function(id) {
+            const index = ddayList.findIndex(item => item.id === id);
+            if (index === -1) return;
+
+            const targetTitle = ddayList[index].title;
+            const cardElement = cardsGrid.querySelector(`.dday-card[data-id="${id}"]`);
+
+            if (cardElement) {
+                cardElement.classList.add('card-removing');
+                cardElement.addEventListener('animationend', () => {
+                    executeStateDelete(index, targetTitle);
+                });
+            } else {
+                executeStateDelete(index, targetTitle);
+            }
+        };
+
+        function executeStateDelete(index, title) {
+            ddayList.splice(index, 1);
+            saveData();
+            renderCards();
+            showToast(`"${title}" 일정이 삭제되었습니다.`, 'success');
+        }
+
+        /* ----------------------------------
+         * App Bootstrapping
+         * ---------------------------------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadData();
+            renderCards();
+            startGlobalTicker();
+        });
+    </script>
+</body>
+</html>
